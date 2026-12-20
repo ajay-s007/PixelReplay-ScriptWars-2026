@@ -1,12 +1,12 @@
-PixelReplay — Script Wars 2026 Task 02
+### PixelReplay — Script Wars 2026 Task 02
 
 A responsive 16×16 pixel-art editor built with pure HTML, CSS and Vanilla JavaScript. Uses DOM grid cells (not Canvas) and event delegation.
 
-Live Demo
+### Live Demo
 
 https://pixelreplay-scriptwars-2026.netlify.app
 
-Features
+### Features
 
 - 16×16 CSS Grid with 256 interactive cells.
 - Click-and-drag painting using delegated Pointer Events.
@@ -20,7 +20,7 @@ Features
 - Clear Board functionality.
 - Responsive mobile-friendly layout.
 
-Run Locally
+### Run Locally
 
 Open "index.html" in a modern browser. No installation or build step is required.
 
@@ -39,7 +39,7 @@ A "visited Set" ensures each cell is recorded only once per continuous stroke. I
 
 Replay uses a separate chronological "actionLog" containing cell index and color information.
 
-README Questions
+### README Questions
 
 Q1. When dragging across 5 cells, what data is pushed to undoStack? What if the same cell is crossed twice?
 
@@ -49,7 +49,7 @@ Q2. Does replay read undoStack? What happens when speed changes or Clear Board i
 
 Replay reads from the separate chronological "actionLog", not directly from "undoStack". The speed selector controls playback speed. Clear Board stops active playback and clears the board and history after confirmation.
 
-Evidence
+### Evidence
 
 Add screenshots or a short screen recording showing:
 
@@ -59,7 +59,7 @@ Add screenshots or a short screen recording showing:
 - Refresh persistence.
 - Clear Board.
 
-Technologies Used
+### Technologies Used
 
 - HTML5
 - CSS3
@@ -68,7 +68,7 @@ Technologies Used
 - Pointer Events
 - localStorage
 
-Deployment
+### Deployment
 
 Deployed using Netlify with GitHub integration. Updates to the main branch trigger automatic deployment.
 
