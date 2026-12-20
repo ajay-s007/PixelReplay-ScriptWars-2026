@@ -59,6 +59,14 @@ Add screenshots or a short screen recording showing:
 - Refresh persistence.
 - Clear Board.
 
+![Screenshot 1](Screenshot_20261220_104515.jpg)
+
+![Screenshot 2](Screenshot_20261220_104521.jpg)
+
+![Screenshot 3](Screenshot_20261220_104527.jpg)
+
+![Screenshot 4](Screenshot_20261220_104536.jpg)
+
 ### Technologies Used
 
 - HTML5
