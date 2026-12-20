@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#111827">
+<title>PixelReplay — Pixel Art Studio</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1020;--panel:#141c30;--panel2:#1b2740;--text:#edf2ff;--muted:#9aa8c4;--accent:#8b5cf6;--line:#2a3856}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 15% 0,#1d2a4a 0,transparent 36%),var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+button,input{font:inherit}button{border:1px solid var(--line);background:#202d49;color:var(--text);border-radius:10px;padding:9px 13px;cursor:pointer;font-weight:650}button:hover:not(:disabled){border-color:#8b5cf6;background:#2b3b60}button:disabled{opacity:.4;cursor:not-allowed}.active{background:var(--accent);border-color:var(--accent)}
+header{max-width:1120px;margin:auto;padding:28px 20px 12px;display:flex;align-items:center;justify-content:space-between;gap:16px}h1{font-size:clamp(25px,4vw,38px);margin:0;letter-spacing:-1.2px}.sub{color:var(--muted);margin:3px 0 0}.tag{font-size:12px;color:#c4b5fd;border:1px solid #59458d;border-radius:999px;padding:5px 10px;white-space:nowrap}
+main{max-width:1120px;margin:auto;padding:14px 20px 36px;display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:18px}.panel{background:linear-gradient(145deg,#17223a,#111a2d);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 18px 45px #0003}.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.section-label{font-size:11px;letter-spacing:1.5px;color:var(--muted);font-weight:800;margin:17px 0 9px}.grid-wrap{display:grid;place-items:center;padding:16px 0 8px}.pixel-grid{width:min(100%,560px);aspect-ratio:1;display:grid;grid-template-columns:repeat(16,1fr);grid-template-rows:repeat(16,1fr);gap:2px;background:#34415d;padding:3px;border-radius:9px;touch-action:none;user-select:none}.pixel{background:#f8fafc;border:0;border-radius:1px;padding:0;min-width:0;min-height:0;cursor:crosshair}.pixel:focus-visible{outline:2px solid #fbbf24;outline-offset:-2px}.palette{display:flex;flex-wrap:wrap;gap:9px;align-items:center}.swatch{width:30px;height:30px;border:2px solid #ffffff55;border-radius:9px;padding:0}.swatch.selected{outline:2px solid #fff;outline-offset:3px}.color-input{width:40px;height:34px;border:0;background:transparent;padding:0;cursor:pointer}.side{display:flex;flex-direction:column;gap:14px}.stat{display:flex;justify-content:space-between;color:var(--muted);font-size:13px;padding:7px 0;border-bottom:1px solid #ffffff12}.stat strong{color:var(--text)}.speed{display:flex;gap:7px}.speed button{flex:1}.hint{font-size:12px;color:var(--muted);margin:12px 0 0}.status{min-height:22px;color:#c4b5fd;font-size:13px;margin-top:10px}.danger{background:#402337;border-color:#6b3451}.footer{text-align:center;color:#71809e;font-size:12px;padding:0 20px 24px}
+@media(max-width:780px){main{grid-template-columns:1fr;padding:10px 12px 28px}header{padding:22px 14px 10px}.panel{padding:14px}.pixel-grid{width:min(100%,520px)}.side{display:grid;grid-template-columns:1fr 1fr}.side .panel:first-child{grid-column:1/-1}}
+@media(max-width:420px){.side{grid-template-columns:1fr}.side .panel:first-child{grid-column:auto}button{padding:8px 10px;font-size:13px}}
+</style>
+</head>
+<body>
+<header><div><h1>PixelReplay<span style="color:#a78bfa">.</span></h1><p class="sub">16 × 16 pixel art studio · paint, rewind, replay</p></div><span class="tag">SCRIPT WARS 2026 · TASK 02</span></header>
+<main>
+<section class="panel">
+  <div class="toolbar">
+    <button id="paintTool" class="active" type="button">✎ Paint</button>
+    <button id="eraserTool" type="button">◩ Eraser</button>
+    <button id="undoBtn" type="button">↶ Undo</button>
+    <button id="redoBtn" type="button">↷ Redo</button>
+    <button id="clearBtn" class="danger" type="button">Clear Board</button>
+  </div>
+  <div class="section-label">COLOR PALETTE</div>
+  <div class="palette" id="palette">
+    <button class="swatch selected" style="background:#111827" data-color="#111827" aria-label="Dark"></button>
+    <button class="swatch" style="background:#ef4444" data-color="#ef4444" aria-label="Red"></button>
+    <button class="swatch" style="background:#f97316" data-color="#f97316" aria-label="Orange"></button>
+    <button class="swatch" style="background:#eab308" data-color="#eab308" aria-label="Yellow"></button>
+    <button class="swatch" style="background:#22c55e" data-color="#22c55e" aria-label="Green"></button>
+    <button class="swatch" style="background:#06b6d4" data-color="#06b6d4" aria-label="Cyan"></button>
+    <button class="swatch" style="background:#3b82f6" data-color="#3b82f6" aria-label="Blue"></button>
+    <button class="swatch" style="background:#a855f7" data-color="#a855f7" aria-label="Purple"></button>
+    <button class="swatch" style="background:#ec4899" data-color="#ec4899" aria-label="Pink"></button>
+    <button class="swatch" style="background:#ffffff" data-color="#ffffff" aria-label="White"></button>
+    <label title="Custom color"><input id="customColor" class="color-input" type="color" value="#111827" aria-label="Choose custom color"></label>
+  </div>
+  <div class="grid-wrap"><div id="pixelGrid" class="pixel-grid" role="grid" aria-label="16 by 16 pixel art grid"></div></div>
+  <div class="status" id="status" aria-live="polite">Ready to create. Choose a color and paint.</div>
+  <p class="hint">Tip: click or drag across the grid. Keyboard: Ctrl/⌘ + Z to undo, Ctrl/⌘ + Y to redo.</p>
+</section>
+<aside class="side">
+  <section class="panel">
+    <div class="section-label" style="margin-top:0">TIME-LAPSE REPLAY</div>
+    <div class="toolbar"><button id="replayBtn" class="active" type="button">▶ Replay</button><button id="stopBtn" type="button" disabled>■ Stop</button></div>
+    <div class="section-label">PLAYBACK SPEED</div>
+    <div class="speed"><button data-speed="1" class="active" type="button">1×</button><button data-speed="2" type="button">2×</button><button data-speed="4" type="button">4×</button></div>
+    <p class="hint">Replay redraws each recorded cell action from a blank board. Editing is locked during playback.</p>
+  </section>
+  <section class="panel">
+    <div class="section-label" style="margin-top:0">WORKSPACE</div>
+    <div class="stat"><span>Grid size</span><strong>16 × 16</strong></div>
+    <div class="stat"><span>Paint actions</span><strong id="actionCount">0</strong></div>
+    <div class="stat"><span>Undo available</span><strong id="undoCount">0</strong></div>
+    <div class="stat"><span>Redo available</span><strong id="redoCount">0</strong></div>
+    <div class="stat"><span>Saved locally</span><strong id="savedState">Yes</strong></div>
+  </section>
+  <section class="panel">
+    <div class="section-label" style="margin-top:0">HOW IT WORKS</div>
+    <p class="hint">Each drag is one history transaction. A cell's original color is captured only on its first visit in that stroke. New edits after Undo clear the Redo branch.</p>
+  </section>
+</aside>
+</main>
+<div class="footer">Built with semantic HTML, CSS Grid and Vanilla JavaScript · No canvas or external libraries</div>
+<script>
+(() => {
+  "use strict";
+  const SIZE = 16, STORAGE_KEY = "pixelreplay-v1";
+  const grid = document.getElementById("pixelGrid");
+  const statusEl = document.getElementById("status");
+  const cells = [];
+  let board = Array(SIZE * SIZE).fill("#ffffff");
+  let undoStack = [], redoStack = [], actionLog = [];
+  let selectedColor = "#111827", tool = "paint", drawing = false;
+  let currentStroke = null, visited = new Set(), replaying = false;
+  let replayTimer = null, replaySpeed = 1;
+
+  function renderCell(index) { cells[index].style.backgroundColor = board[index]; }
+  function renderAll() { board.forEach((_, i) => renderCell(i)); }
+  function updateUI() {
+    document.getElementById("undoBtn").disabled = replaying || !undoStack.length;
+    document.getElementById("redoBtn").disabled = replaying || !redoStack.length;
+    document.getElementById("clearBtn").disabled = replaying;
+    document.getElementById("paintTool").disabled = replaying;
+    document.getElementById("eraserTool").disabled = replaying;
+    document.getElementById("replayBtn").disabled = replaying || !actionLog.length;
+    document.getElementById("stopBtn").disabled = !replaying;
+    document.querySelectorAll("[data-speed]").forEach(b => b.disabled = false);
+    document.getElementById("actionCount").textContent = actionLog.length;
+    document.getElementById("undoCount").textContent = undoStack.length;
+    document.getElementById("redoCount").textContent = redoStack.length;
+    document.getElementById("savedState").textContent = "Yes";
+  }
+  function save() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({board, undoStack, redoStack, actionLog}));
+      document.getElementById("savedState").textContent = "Yes";
+    } catch (e) { document.getElementById("savedState").textContent = "No"; }
+  }
+  function snapshot() { return { board: [...board], undoStack: structuredClone(undoStack), redoStack: structuredClone(redoStack), actionLog: structuredClone(actionLog) }; }
+  function restore(data) {
+    board = Array.isArray(data.board) && data.board.length === 256 ? data.board : Array(256).fill("#ffffff");
+    undoStack = Array.isArray(data.undoStack) ? data.undoStack : [];
+    redoStack = Array.isArray(data.redoStack) ? data.redoStack : [];
+    actionLog = Array.isArray(data.actionLog) ? data.actionLog : [];
+    renderAll(); updateUI();
+  }
+  function load() {
+    try { const raw = localStorage.getItem(STORAGE_KEY); if (raw) restore(JSON.parse(raw)); }
+    catch (_) { board = Array(256).fill("#ffffff"); }
+  }
+  function recordStroke(stroke) {
+    if (!stroke.changes.length) return;
+    undoStack.push(stroke);
+    redoStack = [];
+    actionLog.push(...stroke.changes.map(c => ({index:c.index, color:c.after})));
+    save(); updateUI();
+  }
+  function applyStroke(stroke, direction) {
+    stroke.changes.forEach(c => { board[c.index] = direction === "undo" ? c.before : c.after; renderCell(c.index); });
+  }
+  function paintIndex(index) {
+    if (!currentStroke || visited.has(index)) return;
+    visited.add(index);
+    const before = board[index], after = tool === "eraser" ? "#ffffff" : selectedColor;
+    if (before === after) return;
+    currentStroke.changes.push({index, before, after});
+    board[index] = after; renderCell(index);
+  }
+  function cellFromPoint(x, y) {
+    const el = document.elementFromPoint(x, y);
+    return el && el.classList.contains("pixel") && grid.contains(el) ? Number(el.dataset.index) : null;
+  }
+  function pointerDown(e) {
+    if (replaying || (e.pointerType === "mouse" && e.button !== 0)) return;
+    const index = cellFromPoint(e.clientX, e.clientY);
+    if (index === null) return;
+    e.preventDefault(); drawing = true; currentStroke = {changes:[]}; visited = new Set();
+    paintIndex(index);
+    try { grid.setPointerCapture(e.pointerId); } catch (_) {}
+  }
+  function pointerMove(e) {
+    if (!drawing || replaying) return;
+    const index = cellFromPoint(e.clientX, e.clientY);
+    if (index !== null) paintIndex(index);
+  }
+  function finishStroke() {
+    if (!drawing) return;
+    drawing = false;
+    if (currentStroke) recordStroke(currentStroke);
+    currentStroke = null; visited.clear();
+  }
+  function undo() {
+    if (replaying || !undoStack.length) return;
+    const stroke = undoStack.pop(); applyStroke(stroke, "undo"); redoStack.push(stroke);
+    // Remove the matching latest stroke actions from the chronological log.
+    actionLog.splice(Math.max(0, actionLog.length - stroke.changes.length), stroke.changes.length);
+    save(); updateUI(); statusEl.textContent = "Undo completed.";
+  }
+  function redo() {
+    if (replaying || !redoStack.length) return;
+    const stroke = redoStack.pop(); applyStroke(stroke, "redo"); undoStack.push(stroke);
+    actionLog.push(...stroke.changes.map(c => ({index:c.index, color:c.after})));
+    save(); updateUI(); statusEl.textContent = "Redo completed.";
+  }
+  function stopReplay(message = "Replay stopped.") {
+    if (replayTimer) clearTimeout(replayTimer);
+    replayTimer = null; replaying = false; updateUI(); statusEl.textContent = message;
+  }
+  function replay() {
+    if (replaying || !actionLog.length) return;
+    const log = actionLog.map(a => ({...a}));
+    replaying = true; board = Array(256).fill("#ffffff"); renderAll(); updateUI();
+    statusEl.textContent = `Replaying ${log.length} recorded actions at ${replaySpeed}×…`;
+    let i = 0;
+    const step = () => {
+      if (!replaying) return;
+      if (i >= log.length) { replayTimer = null; replaying = false; updateUI(); save(); statusEl.textContent = "Replay finished."; return; }
+      const action = log[i++]; board[action.index] = action.color; renderCell(action.index);
+      replayTimer = setTimeout(step, Math.max(18, 130 / replaySpeed));
+    };
+    step();
+  }
+  function clearBoard() {
+    if (replaying) stopReplay("Replay stopped because the board was cleared.");
+    if (!confirm("Clear the board and erase its saved history?")) return;
+    board = Array(256).fill("#ffffff"); undoStack = []; redoStack = []; actionLog = [];
+    renderAll(); save(); updateUI(); statusEl.textContent = "Board cleared.";
+  }
+
+  for (let i = 0; i < SIZE * SIZE; i++) {
+    const cell = document.createElement("div");
+    cell.className = "pixel"; cell.dataset.index = String(i); cell.setAttribute("role","gridcell");
+    cell.setAttribute("aria-label", `Pixel ${i + 1}`);
+    grid.appendChild(cell); cells.push(cell);
+  }
+  grid.addEventListener("pointerdown", pointerDown);
+  grid.addEventListener("pointermove", pointerMove);
+  grid.addEventListener("pointerup", finishStroke);
+  grid.addEventListener("pointercancel", finishStroke);
+  grid.addEventListener("lostpointercapture", finishStroke);
+  window.addEventListener("pointerup", finishStroke);
+  window.addEventListener("blur", finishStroke);
+
+  document.getElementById("palette").addEventListener("click", e => {
+    const swatch = e.target.closest("[data-color]"); if (!swatch || replaying) return;
+    selectedColor = swatch.dataset.color; tool = "paint";
+    document.getElementById("customColor").value = selectedColor;
+    document.querySelectorAll(".swatch").forEach(b => b.classList.toggle("selected", b === swatch));
+    document.getElementById("paintTool").classList.add("active"); document.getElementById("eraserTool").classList.remove("active");
+  });
+  document.getElementById("customColor").addEventListener("input", e => {
+    selectedColor = e.target.value; tool = "paint";
+    document.querySelectorAll(".swatch").forEach(b => b.classList.remove("selected"));
+    document.getElementById("paintTool").classList.add("active"); document.getElementById("eraserTool").classList.remove("active");
+  });
+  document.getElementById("paintTool").addEventListener("click", () => { tool="paint"; document.getElementById("paintTool").classList.add("active"); document.getElementById("eraserTool").classList.remove("active"); });
+  document.getElementById("eraserTool").addEventListener("click", () => { tool="eraser"; document.getElementById("eraserTool").classList.add("active"); document.getElementById("paintTool").classList.remove("active"); });
+  document.getElementById("undoBtn").addEventListener("click", undo);
+  document.getElementById("redoBtn").addEventListener("click", redo);
+  document.getElementById("clearBtn").addEventListener("click", clearBoard);
+  document.getElementById("replayBtn").addEventListener("click", replay);
+  document.getElementById("stopBtn").addEventListener("click", () => stopReplay());
+  document.querySelectorAll("[data-speed]").forEach(b => b.addEventListener("click", () => {
+    replaySpeed = Number(b.dataset.speed);
+    document.querySelectorAll("[data-speed]").forEach(x => x.classList.toggle("active", x === b));
+    if (replaying) { if (replayTimer) clearTimeout(replayTimer); replayTimer = setTimeout(() => { replayTimer = null; replay(); }, 0); statusEl.textContent = `Restarting replay at ${replaySpeed}×…`; }
+  }));
+  document.addEventListener("keydown", e => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") { e.preventDefault(); undo(); }
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "y") { e.preventDefault(); redo(); }
+  });
+  load(); updateUI();
+})();
+</script>
+</body>
+</html>
